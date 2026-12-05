@@ -134,27 +134,41 @@ let G=[];
 const fam=p=>/NES|SNES|N64|Game ?Boy|GBA|GameCube|Wii|DS|Switch|Famicom/.test(p)?'#e4000f':/PlayStation|PS\d/.test(p)?'#1f4fbf':/Xbox/.test(p)?'#107c10':/Genesis|Dreamcast|Saturn|Master/.test(p)?'#17569b':/Mobile/.test(p)?'#7b3fbf':/Arcade|Atari|Apple/.test(p)?'#d9661a':/Browser/.test(p)?'#0e8a8a':'#3d3d46';
 const NOW=2026,AMIN=8,AMAX=65,ROUNDS=10,PER=9;
 const AG=[];for(let a=AMIN;a<=AMAX;a++)AG.push(a);
-const prior=AG.map(a=>Math.exp(-(((a-27)/13)**2)/2)+0.08);
+const prior0=AG.map(a=>Math.exp(-(((a-26)/13)**2)/2)+0.08);
+const EN=[.45,1,1.7,2.6],ENP=[.2,.35,.3,.15],NE=EN.length,NS=AG.length*NE;
+const prior=[];for(let ai=0;ai<AG.length;ai++)for(let e=0;e<NE;e++)prior.push(prior0[ai]*ENP[e]);
 function f(g,a){const r=g.y-(NOW-a);
- if(r<4)return g.e?.5:Math.max(.03,.3*Math.exp((r-4)/6));
- if(r<8)return .3+.7*(r-4)/4;
+ const retro=x=>g.e?.6:.1+.35*Math.exp((x-3)/8);
+ if(r<3)return retro(r);
+ if(r<8)return retro(3)+(1-retro(3))*(r-3)/5;
  if(r<=24)return 1;
- if(r<=45)return 1-.55*(r-24)/21;
- return .42}
+ if(r<=45)return 1-.4*(r-24)/21;
+ return .6}
+function buildL(){L=G.map(g=>{const o=new Float64Array(NS);for(let ai=0;ai<AG.length;ai++){const v=f(g,AG[ai]);for(let e=0;e<NE;e++)o[ai*NE+e]=Math.min(.95,.02+g.pop*EN[e]*v)}return o})}
 let L=[];
-const K=.6;// temper: answers aren't independent
-const norm=v=>{const s=v.reduce((x,y)=>x+y,0);return v.map(x=>x/s)};
-const H=v=>-v.reduce((s,x)=>x>0?s+x*Math.log(x):s,0);
+const K=.7;// temper: answers aren't independent
+const norm=v=>{let s=0;for(const x of v)s+=x;return v.map(x=>x/s)};
+const H=v=>{let s=0;for(const x of v)if(x>0)s-=x*Math.log(x);return s};
 let post,shown,rounds,hist,sel;
 const $=id=>document.getElementById(id);
-function upd(p,g,yes){return norm(p.map((x,k)=>x*Math.pow(yes?L[g][k]:1-L[g][k],K)))}
-function gain(p,g){const py=p.reduce((s,x,k)=>s+x*L[g][k],0);return H(p)-(py*H(upd(p,g,1))+(1-py)*H(upd(p,g,0)))}
-function pick(){const free=G.filter(g=>!shown.has(g.i));let out=[];
- if(rounds.length===0){const eras=[[1970,1986],[1987,1992],[1993,1997],[1998,2002],[2003,2007],[2008,2012],[2013,2017],[2018,2021],[2022,2025]];
-  for(const[a,b]of eras){const c=free.filter(g=>g.y>=a&&g.y<=b&&g.pop>=.4);out.push(c[Math.floor(Math.random()*c.length)])}
- }else{const sc=free.map(g=>({g,s:gain(post,g.i)*(0.85+Math.random()*.3)})).sort((x,y)=>y.s-x.s);
-  for(const{g}of sc){if(out.length>=PER)break;if(out.filter(o=>Math.abs(o.y-g.y)<=1).length>=2)continue;out.push(g)}}
- return out.sort((a,b)=>a.y-b.y||a.t.localeCompare(b.t))}
+function upd(p,g,yes){const l=L[g];return norm(p.map((x,k)=>x*Math.pow(yes?l[k]:1-l[k],K)))}
+function gain(p,g){const l=L[g];let py=0;for(let k=0;k<p.length;k++)py+=p[k]*l[k];return H(p)-(py*H(upd(p,g,1))+(1-py)*H(upd(p,g,0)))}
+function marg(p){const m=AG.map(()=>0);for(let k=0;k<p.length;k++)m[Math.floor(k/NE)]+=p[k];return m}
+const ERAS=[[1972,1987],[1988,1993],[1994,1998],[1999,2002],[2003,2006],[2007,2010],[2011,2014],[2015,2018],[2019,2021],[2022,2026]];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pick(){const free=G.filter(g=>!shown.has(g.i));const out=[];const r=rounds.length;
+ const near=g=>out.some(o=>o===g)||out.filter(o=>Math.abs(o.y-g.y)<=2).length>=2;
+ if(r===0){for(const[a,b]of shuffle(ERAS.slice()).slice(0,PER)){const c=free.filter(g=>g.y>=a&&g.y<=b&&g.pop>=.4);out.push(c[Math.floor(Math.random()*c.length)])}
+  return shuffle(out)}
+ const pool=free.filter(g=>g.pop>=.15),strong=pool.filter(g=>g.pop>=.35),rest=shuffle(pool.filter(g=>g.pop<.35)).slice(0,Math.max(0,550-strong.length));
+ const sc=new Map([...strong,...rest].map(g=>[g,gain(post,g.i)*(0.8+Math.random()*.4)]));
+ // 4 era-coverage slots, rotating so every era comes up ~4 times
+ for(let j=0;j<4;j++){const[a,b]=ERAS[(r*4+j)%ERAS.length];
+  const c=[...sc].filter(([g])=>g.y>=a&&g.y<=b&&g.pop>=.3&&!out.includes(g)).sort((x,y)=>y[1]-x[1]);
+  if(c.length)out.push(c[0][0])}
+ for(const[g]of[...sc].sort((x,y)=>y[1]-x[1])){if(out.length>=PER)break;if(near(g))continue;out.push(g)}
+ return shuffle(out)}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawSlots(){const n=Math.min(rounds.length+1,ROUNDS);$('cnt').textContent=`${n} / ${ROUNDS}`;$('fill').style.width=(rounds.length/ROUNDS*100)+'%'}
 function show(){const cur=hist[hist.length-1];drawSlots();
@@ -173,13 +187,13 @@ function back(){if(!rounds.length)return;const cur=hist.pop();cur.games.forEach(
  const r=rounds.pop();post=hist[hist.length-1].post;sel=new Set(r.yes);show()}
 function q(p,t){let c=0;for(let k=0;k<p.length;k++){c+=p[k];if(c>=t)return AG[k]}return AMAX}
 function eraName(y){return y<1985?'arcade & Atari':y<1991?'NES':y<1996?'16-bit SNES & Genesis':y<2001?'PlayStation & N64':y<2006?'PS2, GameCube & Xbox':y<2013?'Wii, Xbox 360 & PS3':y<2019?'PS4, Switch & mobile':'Fortnite & Roblox'}
-function finish(){const mean=Math.round(post.reduce((s,x,k)=>s+x*AG[k],0));const lo=q(post,.1),hi=q(post,.9);
+function finish(){const P=marg(post);const mean=Math.round(P.reduce((s,x,k)=>s+x*AG[k],0));const lo=q(P,.1),hi=q(P,.9);
  drawSlots();$('quiz').style.display='none';$('result').style.display='block';
  $('age').textContent=mean;
  $('era').textContent=`You grew up in the ${eraName(NOW-mean+12)} era`;
  $('range').textContent=`Most likely between ${lo} and ${hi}.`;
- const mx=Math.max(...post);
- $('curve').innerHTML=post.map((x,k)=>`<i class="${AG[k]===mean?'hi':''}" style="height:${(x/mx*100).toFixed(1)}%"></i>`).join('');
+ const mx=Math.max(...P);
+ $('curve').innerHTML=P.map((x,k)=>`<i class="${AG[k]===mean?'hi':''}" style="height:${(x/mx*100).toFixed(1)}%"></i>`).join('');
  const yes=rounds.flatMap(r=>r.yes).map(i=>G[i]).sort((a,b)=>a.y-b.y);
  $('played').innerHTML=yes.length?yes.map(g=>`<span>${esc(g.t)} <em>${g.y}</em></span>`).join(''):'<p class="sub">You didn\'t pick any games — the guess leans on the average player.</p>';
  window.scrollTo(0,0)}
@@ -189,7 +203,7 @@ $('real').addEventListener('submit',e=>{e.preventDefault();const r=+$('realAge')
  $('cmp').textContent=d===0?'Spot on — your gamer age matches your real age.':Math.abs(d)<=2?`Within ${Math.abs(d)} year${Math.abs(d)>1?'s':''} — close!`:d>0?`Your games are ${d} years older than you. Old soul.`:`Your games are ${-d} years younger than you. Still keeping up.`});
 $('go').disabled=true;$('go').textContent='Loading games…';
 fetch('games.json').then(r=>r.json()).then(d=>{G=d.map(([t,y,p,pop,e,c],i)=>({i,t,y,p:p.split(' · ').map(x=>PREN[x]||x).join(' · '),pop,e:!!e,c:c||''}));
- L=G.map(g=>AG.map(a=>.02+g.pop*f(g,a)));$('go').disabled=false;$('go').textContent='Start'}).catch(()=>{$('go').textContent='Couldn\'t load games. Refresh to retry.'});
+ buildL();$('go').disabled=false;$('go').textContent='Start'}).catch(()=>{$('go').textContent='Couldn\'t load games. Refresh to retry.'});
 $('go').addEventListener('click',start);
 $('help').addEventListener('click',()=>{$('hd').hidden=!$('hd').hidden});
 }
