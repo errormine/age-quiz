@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Pick the games you've played and get your gamer age. 1,500+ games from IGDB.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gamer Age Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, playful, app-like — modeled on gamerbio.me's age quiz
+   IDEA: a dark game-library shelf; covers do the talking
+   PICTURE: the 3x3 cover grid; result = huge age number + age curve
+   COLOUR and TYPE: midnight indigo ground, one electric indigo accent (#5b6cff); M PLUS Rounded headings, Noto Sans body
+   LAYOUT: app shell — top bar, progress, grid, sticky Next button; max 560px */
+:root{color-scheme:dark;--bg:#0d0e1c;--sf:#181a2e;--sf2:#22253f;--ink:#eef0ff;--mute:#9da3c8;--ac:#5b6cff;--ac2:#8a96ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"M PLUS Rounded 1c","Noto Sans",sans-serif;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px calc(110px + env(safe-area-inset-bottom))}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:600;font-size:17px;box-shadow:0 6px 24px -8px var(--ac)}
+.btn:disabled{opacity:.6}
+.hint{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:env(safe-area-inset-top) 0 0}
+.tb{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;padding:0 14px}
+.tb span{color:var(--mute);font-size:14px}
+.tb strong{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:16px}
+.tb button{justify-self:end;width:32px;height:32px;border-radius:50%;border:1px solid var(--sf2);background:var(--sf);font-weight:600}
+#hd{max-width:560px;margin:0 auto 8px;padding:12px 14px;background:var(--sf);border-radius:12px;font-size:14px;color:var(--mute)}
+</style>
+<div class="top"><div class="tb"><span>‹ GamerAge</span><strong>Your age gives you away!?</strong><button id="help" type="button" aria-label="How it works">?</button></div></div>
+<div class="wrap">
+<p id="hd" hidden>Nine games per screen, ten screens. Tap every game you've played and press Next. Each screen is picked from your earlier answers to narrow down your age. Game data and covers from IGDB.com.</p>
+
+<style>
+#intro{padding:28px 0 0}
+.hero{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 24px;transform:rotate(-4deg);opacity:.95}
+.hero img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+#intro h1{font-size:clamp(32px,8vw,44px)}
+#intro p{color:var(--mute);margin:10px 0 24px}
+#intro ol{margin:0 0 26px;padding:0;list-style:none;display:grid;gap:8px}
+#intro li{background:var(--sf);border-radius:12px;padding:12px 14px;font-size:15px}
+#intro li b{color:var(--ac2);margin-right:6px}
+</style>
+<section id="intro">
+<div class="hero" id="hero" aria-hidden="true"><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co4ulc.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co6pib.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2ufk.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/coanlj.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co721v.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2kx2.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2r2r.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2lb9.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2l7z.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co3vge.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/cocs1l.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/coa77e.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co2lbd.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co5ztm.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co6kqt.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co3wls.jpg" alt=""><img src="https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg" alt=""></div>
+<h1>How old does your game history say you are?</h1>
+<p>Pick the games you've played and we'll guess your age. About 2 minutes, no sign-up.</p>
+<ol><li><b>1</b>Nine games show up per screen</li><li><b>2</b>Tap every one you've played, skip the rest</li><li><b>3</b>Ten screens, each one narrowing your age</li></ol>
+<button class="btn" id="go" type="button">Start</button>
+<p class="hint" style="margin-top:14px">1,527 games with an English release, from every region. Data and covers from IGDB.com.</p>
+</section>
+
+<style>
+#quiz{display:none;padding-top:6px}
+.prog{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.prog b{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;white-space:nowrap}
+.track{flex:1;height:6px;border-radius:3px;background:var(--sf2);overflow:hidden}
+#fill{display:block;height:100%;width:0;background:var(--ac);border-radius:3px;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.cart{position:relative;padding:0;border:0;background:none;text-align:left}
+.cv{display:grid;place-items:center;aspect-ratio:150/212;border-radius:10px;background-color:var(--sf2);box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s,filter .15s}
+.cv{overflow:hidden}.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv em{font-style:normal;font-size:13px;padding:8px;text-align:center;color:var(--mute)}
+.cart b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-weight:600;font-size:13px;line-height:1.3}
+.cart small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart[aria-pressed=true] .cv{box-shadow:0 0 0 3px var(--ac),0 8px 24px -6px var(--ac);transform:scale(.96);filter:brightness(.7)}
+.cart[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;border:2px solid #fff}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 14px calc(14px + env(safe-area-inset-bottom))}
+.dock div{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock .btn{flex:1}
+.back{flex:none;width:54px;height:54px;border-radius:14px;border:1px solid var(--sf2);background:var(--sf);font-size:20px}
+.back:disabled{opacity:.35}
+#pick{margin:12px 0 0;text-align:center}
+</style>
+<section id="quiz">
+<div class="prog"><b id="cnt">1 / 10</b><span class="track"><span id="fill"></span></span></div>
+<div class="grid" id="grid"></div>
+<p class="hint" id="pick">Tap the ones you've played</p>
+<div class="dock"><div><button class="back" id="back" type="button" aria-label="Back">‹</button><button class="btn" id="next" type="button">Next</button></div></div>
+</section>
+
+<style>
+#result{display:none;padding-top:18px}
+.card0{background:radial-gradient(120% 90% at 80% 0%,color-mix(in srgb,var(--ac) 45%,var(--sf)) 0%,var(--sf) 60%);border-radius:20px;padding:22px 20px 18px;margin-bottom:14px}
+.card0 p{margin:0;color:var(--mute);font-size:14px}
+.big{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}
+.big strong{font-family:"M PLUS Rounded 1c",sans-serif;font-size:clamp(88px,26vw,132px);font-weight:800;line-height:.95}
+.big span{font-size:18px;font-weight:600}
+.era{font-size:21px;margin:0 0 4px}
+.curve{display:flex;align-items:flex-end;gap:1px;height:84px;margin-top:16px}
+.curve i{flex:1;background:color-mix(in srgb,var(--ac2) 45%,transparent);border-radius:2px 2px 0 0;min-height:1px}
+.curve i.hi{background:#fff}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:4px}
+.box{background:var(--sf);border-radius:16px;padding:16px;margin-bottom:14px}
+.box h2{font-size:18px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--sf2);border-radius:20px;padding:3px 11px;font-size:14px;white-space:nowrap}
+.chips em{font-style:normal;color:var(--mute)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-height:50px;font:inherit;font-size:16px;padding:0 14px;border:1px solid var(--sf2);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row .btn{width:auto;padding:0 20px;min-height:50px}
+#cmp{margin:10px 0 0;font-weight:600}
+</style>
+<section id="result" aria-live="polite">
+<div class="card0"><p>Your gamer age</p>
+<div class="big"><strong id="age">—</strong><span>years old</span></div>
+<h2 class="era" id="era"></h2><p id="range"></p>
+<div class="curve" id="curve" aria-hidden="true"></div>
+<div class="axis"><span>8</span><span>20</span><span>35</span><span>50</span><span>65</span></div></div>
+<div class="box"><h2>How old are you really?</h2>
+<form class="row" id="real"><input id="realAge" type="number" inputmode="numeric" min="5" max="99" placeholder="Your age"><button class="btn" type="submit">Compare</button></form>
+<p id="cmp"></p></div>
+<div class="box"><h2>Your game timeline</h2><div class="chips" id="played"></div></div>
+<button class="btn" id="again" type="button">Play again</button>
+<p class="hint" style="margin-top:14px">Data and covers from IGDB.com.</p>
+</section>
+<div id="slots" hidden></div><span id="hint" hidden></span>
+</div>
+<script>
+
+
+{
+const cov=(id,x='')=>`https://images.igdb.com/igdb/image/upload/t_cover_big${x}/${id}.jpg`;
+const PREN={DC:'Dreamcast',neogeoaes:'Neo Geo',neogeomvs:'Neo Geo',SMS:'Master System',Atari8bit:'Atari 8-bit','Atari-ST':'Atari ST',Saturn:'Saturn','Steam VR':'PC VR',Stadia:'Stadia',DOS:'DOS',NDS:'DS',Amiga:'Amiga'};
+let G=[];
+const fam=p=>/NES|SNES|N64|Game ?Boy|GBA|GameCube|Wii|DS|Switch|Famicom/.test(p)?'#e4000f':/PlayStation|PS\d/.test(p)?'#1f4fbf':/Xbox/.test(p)?'#107c10':/Genesis|Dreamcast|Saturn|Master/.test(p)?'#17569b':/Mobile/.test(p)?'#7b3fbf':/Arcade|Atari|Apple/.test(p)?'#d9661a':/Browser/.test(p)?'#0e8a8a':'#3d3d46';
+const NOW=2026,AMIN=8,AMAX=65,ROUNDS=10,PER=9;
+const AG=[];for(let a=AMIN;a<=AMAX;a++)AG.push(a);
+const prior=AG.map(a=>Math.exp(-(((a-27)/13)**2)/2)+0.08);
+function f(g,a){const r=g.y-(NOW-a);
+ if(r<4)return g.e?.5:Math.max(.03,.3*Math.exp((r-4)/6));
+ if(r<8)return .3+.7*(r-4)/4;
+ if(r<=24)return 1;
+ if(r<=45)return 1-.55*(r-24)/21;
+ return .42}
+let L=[];
+const K=.6;// temper: answers aren't independent
+const norm=v=>{const s=v.reduce((x,y)=>x+y,0);return v.map(x=>x/s)};
+const H=v=>-v.reduce((s,x)=>x>0?s+x*Math.log(x):s,0);
+let post,shown,rounds,hist,sel;
+const $=id=>document.getElementById(id);
+function upd(p,g,yes){return norm(p.map((x,k)=>x*Math.pow(yes?L[g][k]:1-L[g][k],K)))}
+function gain(p,g){const py=p.reduce((s,x,k)=>s+x*L[g][k],0);return H(p)-(py*H(upd(p,g,1))+(1-py)*H(upd(p,g,0)))}
+function pick(){const free=G.filter(g=>!shown.has(g.i));let out=[];
+ if(rounds.length===0){const eras=[[1970,1986],[1987,1992],[1993,1997],[1998,2002],[2003,2007],[2008,2012],[2013,2017],[2018,2021],[2022,2025]];
+  for(const[a,b]of eras){const c=free.filter(g=>g.y>=a&&g.y<=b&&g.pop>=.4);out.push(c[Math.floor(Math.random()*c.length)])}
+ }else{const sc=free.map(g=>({g,s:gain(post,g.i)*(0.85+Math.random()*.3)})).sort((x,y)=>y.s-x.s);
+  for(const{g}of sc){if(out.length>=PER)break;if(out.filter(o=>Math.abs(o.y-g.y)<=1).length>=2)continue;out.push(g)}}
+ return out.sort((a,b)=>a.y-b.y||a.t.localeCompare(b.t))}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawSlots(){const n=Math.min(rounds.length+1,ROUNDS);$('cnt').textContent=`${n} / ${ROUNDS}`;$('fill').style.width=(rounds.length/ROUNDS*100)+'%'}
+function show(){const cur=hist[hist.length-1];drawSlots();
+ $('grid').innerHTML=cur.games.map(g=>`<button type="button" class="cart" aria-pressed="${sel.has(g.i)}" data-i="${g.i}"><span class="cv">${g.c?`<img src="${cov(g.c)}" srcset="${cov(g.c)} 1x, ${cov(g.c,'_2x')} 2x" alt="" decoding="async">`:`<em>${esc(g.t)}</em>`}</span><b>${esc(g.t)}</b><small>${g.y} · ${esc(g.p.split(' · ')[0])}</small></button>`).join('');
+ $('next').textContent=rounds.length===ROUNDS-1?'See my gamer age':'Next';$('pick').textContent=sel.size?`${sel.size} selected`:'Tap the ones you\'ve played';
+ $('back').disabled=rounds.length===0;$('back').style.opacity=rounds.length?1:.4}
+function start(){post=norm(prior.slice());shown=new Set;rounds=[];sel=new Set;hist=[];
+ const games=pick();games.forEach(g=>shown.add(g.i));hist.push({games,post});
+ $('intro').style.display='none';$('quiz').style.display='';$('result').style.display='none';$('cmp').textContent='';$('realAge').value='';show();window.scrollTo(0,0)}
+function next(){const cur=hist[hist.length-1];
+ for(const g of cur.games)post=upd(post,g.i,sel.has(g.i));
+ rounds.push({games:cur.games,yes:[...sel]});sel=new Set;
+ if(rounds.length>=ROUNDS)return finish();
+ const games=pick();games.forEach(g=>shown.add(g.i));hist.push({games,post});show();window.scrollTo({top:0,behavior:'smooth'})}
+function back(){if(!rounds.length)return;const cur=hist.pop();cur.games.forEach(g=>shown.delete(g.i));
+ const r=rounds.pop();post=hist[hist.length-1].post;sel=new Set(r.yes);show()}
+function q(p,t){let c=0;for(let k=0;k<p.length;k++){c+=p[k];if(c>=t)return AG[k]}return AMAX}
+function eraName(y){return y<1985?'arcade & Atari':y<1991?'NES':y<1996?'16-bit SNES & Genesis':y<2001?'PlayStation & N64':y<2006?'PS2, GameCube & Xbox':y<2013?'Wii, Xbox 360 & PS3':y<2019?'PS4, Switch & mobile':'Fortnite & Roblox'}
+function finish(){const mean=Math.round(post.reduce((s,x,k)=>s+x*AG[k],0));const lo=q(post,.1),hi=q(post,.9);
+ drawSlots();$('quiz').style.display='none';$('result').style.display='block';
+ $('age').textContent=mean;
+ $('era').textContent=`You grew up in the ${eraName(NOW-mean+12)} era`;
+ $('range').textContent=`Most likely between ${lo} and ${hi}.`;
+ const mx=Math.max(...post);
+ $('curve').innerHTML=post.map((x,k)=>`<i class="${AG[k]===mean?'hi':''}" style="height:${(x/mx*100).toFixed(1)}%"></i>`).join('');
+ const yes=rounds.flatMap(r=>r.yes).map(i=>G[i]).sort((a,b)=>a.y-b.y);
+ $('played').innerHTML=yes.length?yes.map(g=>`<span>${esc(g.t)} <em>${g.y}</em></span>`).join(''):'<p class="sub">You didn\'t pick any games — the guess leans on the average player.</p>';
+ window.scrollTo(0,0)}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.cart');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));$('pick').textContent=sel.size?`${sel.size} selected`:'Tap the ones you\'ve played'});
+$('next').addEventListener('click',next);$('back').addEventListener('click',back);$('again').addEventListener('click',start);
+$('real').addEventListener('submit',e=>{e.preventDefault();const r=+$('realAge').value,g=+$('age').textContent;if(!r)return;const d=g-r;
+ $('cmp').textContent=d===0?'Spot on — your gamer age matches your real age.':Math.abs(d)<=2?`Within ${Math.abs(d)} year${Math.abs(d)>1?'s':''} — close!`:d>0?`Your games are ${d} years older than you. Old soul.`:`Your games are ${-d} years younger than you. Still keeping up.`});
+$('go').disabled=true;$('go').textContent='Loading games…';
+fetch('games.json').then(r=>r.json()).then(d=>{G=d.map(([t,y,p,pop,e,c],i)=>({i,t,y,p:p.split(' · ').map(x=>PREN[x]||x).join(' · '),pop,e:!!e,c:c||''}));
+ L=G.map(g=>AG.map(a=>.02+g.pop*f(g,a)));$('go').disabled=false;$('go').textContent='Start'}).catch(()=>{$('go').textContent='Couldn\'t load games. Refresh to retry.'});
+$('go').addEventListener('click',start);
+$('help').addEventListener('click',()=>{$('hd').hidden=!$('hd').hidden});
+}
+</script>
+</body>
+</html>
