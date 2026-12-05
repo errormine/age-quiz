@@ -134,10 +134,10 @@ let G=[];
 const fam=p=>/NES|SNES|N64|Game ?Boy|GBA|GameCube|Wii|DS|Switch|Famicom/.test(p)?'#e4000f':/PlayStation|PS\d/.test(p)?'#1f4fbf':/Xbox/.test(p)?'#107c10':/Genesis|Dreamcast|Saturn|Master/.test(p)?'#17569b':/Mobile/.test(p)?'#7b3fbf':/Arcade|Atari|Apple/.test(p)?'#d9661a':/Browser/.test(p)?'#0e8a8a':'#3d3d46';
 const NOW=2026,AMIN=8,AMAX=65,ROUNDS=10,MAXR=16,PER=9;
 const AG=[];for(let a=AMIN;a<=AMAX;a++)AG.push(a);
-const prior0=AG.map(a=>Math.exp(-(((a-26)/13)**2)/2)+0.08);
+const prior0=AG.map(a=>Math.exp(-(((a-30)/18)**2)/2)+0.15);
 const EN=[.45,1,1.7,2.6],ENP=[.2,.35,.3,.15];
 // retro taste: how often someone plays games from before their childhood
-const RT=[.1,.3,.55,.85],RTP=[.35,.3,.22,.13];
+const RT=[.1,.3,.55],RTP=[.4,.35,.25];
 const NE=EN.length*RT.length,NS=AG.length*NE;
 const prior=[];for(let ai=0;ai<AG.length;ai++)for(let e=0;e<EN.length;e++)for(let t=0;t<RT.length;t++)prior.push(prior0[ai]*ENP[e]*RTP[t]);
 function f(g,a,rt){const r=g.y-(NOW-a);
@@ -146,14 +146,13 @@ function f(g,a,rt){const r=g.y-(NOW-a);
  if(r<2)return retro(r);
  if(r<6)return retro(2)+(1-retro(2))*(r-2)/4;
  if(r<=24)return 1;
- if(r<=45)return 1-.4*(r-24)/21;
- return .6}
+ return 1}
 function buildL(){L=[];A1=[];A0=[];B1=[];B0=[];for(const g of G){const o=new Float32Array(NS),a1=new Float32Array(NS),a0=new Float32Array(NS),b1=new Float32Array(NS),b0=new Float32Array(NS);let k=0;
  for(let ai=0;ai<AG.length;ai++)for(let e=0;e<EN.length;e++)for(let t=0;t<RT.length;t++){const v=Math.min(.95,.02+g.pop*EN[e]*f(g,AG[ai],RT[t]));o[k]=v;b1[k]=K*Math.log(v);b0[k]=K*Math.log(1-v);a1[k]=Math.exp(b1[k]);a0[k]=Math.exp(b0[k]);k++}
  L.push(o);A1.push(a1);A0.push(a0);B1.push(b1);B0.push(b0)}}
 let A1,A0,B1,B0,LP=null,LPsrc=null,HP=0;
 let L=[];
-const K=.7;// temper: answers aren't independent
+const K=.5;// temper: answers aren't independent
 const norm=v=>{let s=0;for(const x of v)s+=x;return v.map(x=>x/s)};
 const H=v=>{let s=0;for(const x of v)if(x>0)s-=x*Math.log(x);return s};
 let post,shown,rounds,hist,sel,extra=false;
@@ -178,6 +177,7 @@ function pick(){const free=G.filter(g=>!shown.has(g.i));const out=[];const r=rou
   if(c.length)out.push(c[0][0])}
  for(const[g]of[...sc].sort((x,y)=>y[1]-x[1])){if(out.length>=PER)break;if(near(g))continue;out.push(g)}
  return shuffle(out)}
+
 
 
 
