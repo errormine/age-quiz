@@ -163,7 +163,7 @@ function show(){const cur=hist[hist.length-1];drawSlots();
  $('back').disabled=rounds.length===0;$('back').style.opacity=rounds.length?1:.4}
 function start(){post=norm(prior.slice());shown=new Set;rounds=[];sel=new Set;hist=[];
  const games=pick();games.forEach(g=>shown.add(g.i));hist.push({games,post});
- $('intro').style.display='none';$('quiz').style.display='';$('result').style.display='none';$('cmp').textContent='';$('realAge').value='';show();window.scrollTo(0,0)}
+ $('intro').style.display='none';$('quiz').style.display='block';$('result').style.display='none';$('cmp').textContent='';$('realAge').value='';show();window.scrollTo(0,0)}
 function next(){const cur=hist[hist.length-1];
  for(const g of cur.games)post=upd(post,g.i,sel.has(g.i));
  rounds.push({games:cur.games,yes:[...sel]});sel=new Set;
