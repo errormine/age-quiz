@@ -186,7 +186,7 @@ function pick(){const free=G.filter(g=>!shown.has(g.i));const out=[];const r=rou
 
 
 const $=id=>document.getElementById(id);
-function buildHero(){const pool=shuffle(G.filter(g=>g.c&&g.pop>=.35)),it=g=>`<img src="${cov(g.c)}" alt="" loading="lazy">`,n=10;
+function buildHero(){const pool=shuffle(G.filter(g=>g.c&&g.pop>=.35)),it=g=>`<img src="${cov(g.c)}" alt="">`,n=10;
  $('hero').innerHTML=[0,1,2].map(r=>{const row=pool.slice(r*n,r*n+n).map(it).join('');return `<div class="mq${r%2?' rev':''}" style="--d:${55+r*12}s">${row}${row}</div>`}).join('')}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
