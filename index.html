@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-of
 .btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:600;font-size:17px;box-shadow:0 6px 24px -8px var(--ac)}
 .btn:disabled{opacity:.6}
 .hint{color:var(--mute);font-size:13px}
+.hint a,#hd a{color:var(--ac2);text-underline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -49,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-of
 </style>
 <div class="top"><div class="tb"><button id="help" type="button" aria-label="How it works">?</button></div></div>
 <div class="wrap">
-<p id="hd" hidden>Nine games per screen, ten screens. Tap every game you've played and press Next. Each screen is picked from your earlier answers to narrow down your age. Game data and covers from IGDB.com.</p>
+<p id="hd" hidden>Nine games per screen, ten screens. Tap every game you've played and press Next. Each screen is picked from your earlier answers to narrow down your age. Based on the original Japanese quiz on <a href="https://gamerbio.me/age-quiz" target="_blank" rel="noopener">gamerbio.me</a>. Game data and covers from IGDB.com.</p>
 
 <style>
 #intro{padding:28px 0 0}
@@ -70,7 +71,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-of
 <p>Pick the games you've played and we'll guess your age. About 2 minutes, no sign-up.</p>
 <ol><li><b>1</b>Nine games show up per screen</li><li><b>2</b>Tap every one you've played, skip the rest</li><li><b>3</b>Ten screens, each one narrowing your age</li></ol>
 <button class="btn" id="go" type="button">Start</button>
-<p class="hint" style="margin-top:14px">1,527 games with an English release, from every region. Data and covers from IGDB.com.</p>
+<p class="hint" style="margin-top:14px">Inspired by the Japanese age quiz on <a href="https://gamerbio.me/age-quiz" target="_blank" rel="noopener">gamerbio.me</a>. 1,527 games with an English release, from every region. Data and covers from IGDB.com.</p>
 </section>
 
 <style>
@@ -135,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-of
 <p id="cmp"></p></div>
 <div class="box"><h2>Your game timeline</h2><div class="chips" id="played"></div></div>
 <button class="btn" id="again" type="button">Play again</button>
-<p class="hint" style="margin-top:14px">Data and covers from IGDB.com.</p>
+<p class="hint" style="margin-top:14px">Idea from the original Japanese quiz on <a href="https://gamerbio.me/age-quiz" target="_blank" rel="noopener">gamerbio.me</a>. Data and covers from IGDB.com.</p>
 </section>
 <div id="slots" hidden></div><span id="hint" hidden></span>
 </div>
