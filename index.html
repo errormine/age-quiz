@@ -132,58 +132,71 @@ const cov=(id,x='')=>`https://images.igdb.com/igdb/image/upload/t_cover_big${x}/
 const PREN={DC:'Dreamcast',neogeoaes:'Neo Geo',neogeomvs:'Neo Geo',SMS:'Master System',Atari8bit:'Atari 8-bit','Atari-ST':'Atari ST',Saturn:'Saturn','Steam VR':'PC VR',Stadia:'Stadia',DOS:'DOS',NDS:'DS',Amiga:'Amiga'};
 let G=[];
 const fam=p=>/NES|SNES|N64|Game ?Boy|GBA|GameCube|Wii|DS|Switch|Famicom/.test(p)?'#e4000f':/PlayStation|PS\d/.test(p)?'#1f4fbf':/Xbox/.test(p)?'#107c10':/Genesis|Dreamcast|Saturn|Master/.test(p)?'#17569b':/Mobile/.test(p)?'#7b3fbf':/Arcade|Atari|Apple/.test(p)?'#d9661a':/Browser/.test(p)?'#0e8a8a':'#3d3d46';
-const NOW=2026,AMIN=8,AMAX=65,ROUNDS=10,PER=9;
+const NOW=2026,AMIN=8,AMAX=65,ROUNDS=10,MAXR=16,PER=9;
 const AG=[];for(let a=AMIN;a<=AMAX;a++)AG.push(a);
 const prior0=AG.map(a=>Math.exp(-(((a-26)/13)**2)/2)+0.08);
-const EN=[.45,1,1.7,2.6],ENP=[.2,.35,.3,.15],NE=EN.length,NS=AG.length*NE;
-const prior=[];for(let ai=0;ai<AG.length;ai++)for(let e=0;e<NE;e++)prior.push(prior0[ai]*ENP[e]);
-function f(g,a){const r=g.y-(NOW-a);
- const retro=x=>g.e?.6:.1+.35*Math.exp((x-3)/8);
+const EN=[.45,1,1.7,2.6],ENP=[.2,.35,.3,.15];
+// retro taste: how often someone plays games from before their childhood
+const RT=[.1,.3,.55],RTP=[.4,.35,.25];
+const NE=EN.length*RT.length,NS=AG.length*NE;
+const prior=[];for(let ai=0;ai<AG.length;ai++)for(let e=0;e<EN.length;e++)for(let t=0;t<RT.length;t++)prior.push(prior0[ai]*ENP[e]*RTP[t]);
+function f(g,a,rt){const r=g.y-(NOW-a);
+ if(g.k){if(r<3)return g.e?.4:.06;if(r<8)return .06+.94*(r-3)/5;if(r<=15)return 1;if(r<=24)return 1-.65*(r-15)/9;return .3}
+ const retro=x=>g.e?Math.max(.65,rt):rt*(.55+.45*Math.exp((x-3)/12));
  if(r<3)return retro(r);
  if(r<8)return retro(3)+(1-retro(3))*(r-3)/5;
  if(r<=24)return 1;
  if(r<=45)return 1-.4*(r-24)/21;
  return .6}
-function buildL(){L=G.map(g=>{const o=new Float64Array(NS);for(let ai=0;ai<AG.length;ai++){const v=f(g,AG[ai]);for(let e=0;e<NE;e++)o[ai*NE+e]=Math.min(.95,.02+g.pop*EN[e]*v)}return o})}
+function buildL(){L=[];A1=[];A0=[];B1=[];B0=[];for(const g of G){const o=new Float32Array(NS),a1=new Float32Array(NS),a0=new Float32Array(NS),b1=new Float32Array(NS),b0=new Float32Array(NS);let k=0;
+ for(let ai=0;ai<AG.length;ai++)for(let e=0;e<EN.length;e++)for(let t=0;t<RT.length;t++){const v=Math.min(.95,.02+g.pop*EN[e]*f(g,AG[ai],RT[t]));o[k]=v;b1[k]=K*Math.log(v);b0[k]=K*Math.log(1-v);a1[k]=Math.exp(b1[k]);a0[k]=Math.exp(b0[k]);k++}
+ L.push(o);A1.push(a1);A0.push(a0);B1.push(b1);B0.push(b0)}}
+let A1,A0,B1,B0,LP=null,LPsrc=null,HP=0;
 let L=[];
 const K=.7;// temper: answers aren't independent
 const norm=v=>{let s=0;for(const x of v)s+=x;return v.map(x=>x/s)};
 const H=v=>{let s=0;for(const x of v)if(x>0)s-=x*Math.log(x);return s};
-let post,shown,rounds,hist,sel;
-const $=id=>document.getElementById(id);
-function upd(p,g,yes){const l=L[g];return norm(p.map((x,k)=>x*Math.pow(yes?l[k]:1-l[k],K)))}
-function gain(p,g){const l=L[g];let py=0;for(let k=0;k<p.length;k++)py+=p[k]*l[k];return H(p)-(py*H(upd(p,g,1))+(1-py)*H(upd(p,g,0)))}
+let post,shown,rounds,hist,sel,extra=false;
+function upd(p,g,yes){const a=yes?A1[g]:A0[g];return norm(p.map((x,k)=>x*a[k]))}
+// expected entropy drop, without allocating: H(q)=log s - (1/s)·Σ p·a·(log p + log a)
+function gain(p,g){if(LPsrc!==p){LPsrc=p;LP=p.map(x=>x>0?Math.log(x):-50);HP=H(p)}
+ const l=L[g],a1=A1[g],a0=A0[g],b1=B1[g],b0=B0[g];let py=0,s1=0,s0=0,t1=0,t0=0;
+ for(let k=0;k<p.length;k++){const x=p[k];if(x<1e-12)continue;py+=x*l[k];const u=x*a1[k],w=x*a0[k];s1+=u;s0+=w;t1+=u*(LP[k]+b1[k]);t0+=w*(LP[k]+b0[k])}
+ const H1=Math.log(s1)-t1/s1,H0=Math.log(s0)-t0/s0;return HP-(py*H1+(1-py)*H0)}
 function marg(p){const m=AG.map(()=>0);for(let k=0;k<p.length;k++)m[Math.floor(k/NE)]+=p[k];return m}
 const ERAS=[[1972,1987],[1988,1993],[1994,1998],[1999,2002],[2003,2006],[2007,2010],[2011,2014],[2015,2018],[2019,2021],[2022,2026]];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function pick(){const free=G.filter(g=>!shown.has(g.i));const out=[];const r=rounds.length;
- const near=g=>out.some(o=>o===g)||out.filter(o=>Math.abs(o.y-g.y)<=2).length>=2;
+ const near=g=>out.some(o=>o===g)||out.filter(o=>Math.abs(o.y-g.y)<=2).length>=2||(g.k&&out.some(o=>o.k));
  if(r===0){for(const[a,b]of shuffle(ERAS.slice()).slice(0,PER)){const c=free.filter(g=>g.y>=a&&g.y<=b&&g.pop>=.4);out.push(c[Math.floor(Math.random()*c.length)])}
   return shuffle(out)}
  const pool=free.filter(g=>g.pop>=.15),strong=pool.filter(g=>g.pop>=.35),rest=shuffle(pool.filter(g=>g.pop<.35)).slice(0,Math.max(0,550-strong.length));
  const sc=new Map([...strong,...rest].map(g=>[g,gain(post,g.i)*(0.8+Math.random()*.4)]));
  // 4 era-coverage slots, rotating so every era comes up ~4 times
  for(let j=0;j<4;j++){const[a,b]=ERAS[(r*4+j)%ERAS.length];
-  const c=[...sc].filter(([g])=>g.y>=a&&g.y<=b&&g.pop>=.3&&!out.includes(g)).sort((x,y)=>y[1]-x[1]);
+  const c=[...sc].filter(([g])=>g.y>=a&&g.y<=b&&g.pop>=.3&&!near(g)).sort((x,y)=>y[1]-x[1]);
   if(c.length)out.push(c[0][0])}
  for(const[g]of[...sc].sort((x,y)=>y[1]-x[1])){if(out.length>=PER)break;if(near(g))continue;out.push(g)}
  return shuffle(out)}
 
+
+
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function drawSlots(){const n=Math.min(rounds.length+1,ROUNDS);$('cnt').textContent=`${n} / ${ROUNDS}`;$('fill').style.width=(rounds.length/ROUNDS*100)+'%'}
+function drawSlots(){const tot=extra?MAXR:ROUNDS,n=Math.min(rounds.length+1,tot);$('cnt').textContent=extra?`Bonus ${n-ROUNDS}`:`${n} / ${tot}`;$('fill').style.width=(extra?100:rounds.length/ROUNDS*100)+'%'}
 function show(){const cur=hist[hist.length-1];drawSlots();
  $('grid').innerHTML=cur.games.map(g=>`<button type="button" class="cart" aria-pressed="${sel.has(g.i)}" data-i="${g.i}"><span class="cv">${g.c?`<img src="${cov(g.c)}" srcset="${cov(g.c)} 1x, ${cov(g.c,'_2x')} 2x" alt="" decoding="async">`:`<em>${esc(g.t)}</em>`}</span><b>${esc(g.t)}</b><small>${g.y} · ${esc(g.p.split(' · ')[0])}</small></button>`).join('');
- $('next').textContent=rounds.length===ROUNDS-1?'See my gamer age':'Next';$('pick').textContent=sel.size?`${sel.size} selected`:'Tap the ones you\'ve played';
+ $('next').textContent=rounds.length===MAXR-1?'See my gamer age':'Next';$('pick').textContent=sel.size?`${sel.size} selected`:extra?'Still narrowing it down: a few bonus rounds':'Tap the ones you\'ve played';
  $('back').disabled=rounds.length===0;$('back').style.opacity=rounds.length?1:.4}
-function start(){post=norm(prior.slice());shown=new Set;rounds=[];sel=new Set;hist=[];
+function start(){extra=false;post=norm(prior.slice());shown=new Set;rounds=[];sel=new Set;hist=[];
  const games=pick();games.forEach(g=>shown.add(g.i));hist.push({games,post});
  $('intro').style.display='none';$('quiz').style.display='block';$('result').style.display='none';$('cmp').textContent='';$('realAge').value='';show();window.scrollTo(0,0)}
 function next(){const cur=hist[hist.length-1];
  for(const g of cur.games)post=upd(post,g.i,sel.has(g.i));
  rounds.push({games:cur.games,yes:[...sel]});sel=new Set;
- if(rounds.length>=ROUNDS)return finish();
+ if(rounds.length>=ROUNDS){const M=marg(post),w=q(M,.9)-q(M,.1);if(rounds.length>=MAXR||w<=8)return finish();extra=true}
  const games=pick();games.forEach(g=>shown.add(g.i));hist.push({games,post});show();window.scrollTo({top:0,behavior:'smooth'})}
-function back(){if(!rounds.length)return;const cur=hist.pop();cur.games.forEach(g=>shown.delete(g.i));
+function back(){if(!rounds.length)return;if(rounds.length<=ROUNDS)extra=false;const cur=hist.pop();cur.games.forEach(g=>shown.delete(g.i));
  const r=rounds.pop();post=hist[hist.length-1].post;sel=new Set(r.yes);show()}
 function q(p,t){let c=0;for(let k=0;k<p.length;k++){c+=p[k];if(c>=t)return AG[k]}return AMAX}
 function eraName(y){return y<1985?'arcade & Atari':y<1991?'NES':y<1996?'16-bit SNES & Genesis':y<2001?'PlayStation & N64':y<2006?'PS2, GameCube & Xbox':y<2013?'Wii, Xbox 360 & PS3':y<2019?'PS4, Switch & mobile':'Fortnite & Roblox'}
@@ -202,7 +215,7 @@ $('next').addEventListener('click',next);$('back').addEventListener('click',back
 $('real').addEventListener('submit',e=>{e.preventDefault();const r=+$('realAge').value,g=+$('age').textContent;if(!r)return;const d=g-r;
  $('cmp').textContent=d===0?'Spot on — your gamer age matches your real age.':Math.abs(d)<=2?`Within ${Math.abs(d)} year${Math.abs(d)>1?'s':''} — close!`:d>0?`Your games are ${d} years older than you. Old soul.`:`Your games are ${-d} years younger than you. Still keeping up.`});
 $('go').disabled=true;$('go').textContent='Loading games…';
-fetch('games.json').then(r=>r.json()).then(d=>{G=d.map(([t,y,p,pop,e,c],i)=>({i,t,y,p:p.split(' · ').map(x=>PREN[x]||x).join(' · '),pop,e:!!e,c:c||''}));
+fetch('games.json').then(r=>r.json()).then(d=>{G=d.map(([t,y,p,pop,e,c,k],i)=>({i,t,y,p:p.split(' · ').map(x=>PREN[x]||x).join(' · '),pop,e:!!e,c:c||'',k:!!k}));
  buildL();$('go').disabled=false;$('go').textContent='Start'}).catch(()=>{$('go').textContent='Couldn\'t load games. Refresh to retry.'});
 $('go').addEventListener('click',start);
 $('help').addEventListener('click',()=>{$('hd').hidden=!$('hd').hidden});
