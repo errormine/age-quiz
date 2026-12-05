@@ -137,14 +137,14 @@ const AG=[];for(let a=AMIN;a<=AMAX;a++)AG.push(a);
 const prior0=AG.map(a=>Math.exp(-(((a-26)/13)**2)/2)+0.08);
 const EN=[.45,1,1.7,2.6],ENP=[.2,.35,.3,.15];
 // retro taste: how often someone plays games from before their childhood
-const RT=[.1,.3,.55],RTP=[.4,.35,.25];
+const RT=[.1,.3,.55,.85],RTP=[.35,.3,.22,.13];
 const NE=EN.length*RT.length,NS=AG.length*NE;
 const prior=[];for(let ai=0;ai<AG.length;ai++)for(let e=0;e<EN.length;e++)for(let t=0;t<RT.length;t++)prior.push(prior0[ai]*ENP[e]*RTP[t]);
 function f(g,a,rt){const r=g.y-(NOW-a);
- if(g.k){if(r<3)return g.e?.4:.06;if(r<8)return .06+.94*(r-3)/5;if(r<=15)return 1;if(r<=24)return 1-.65*(r-15)/9;return .3}
- const retro=x=>g.e?Math.max(.65,rt):rt*(.55+.45*Math.exp((x-3)/12));
- if(r<3)return retro(r);
- if(r<8)return retro(3)+(1-retro(3))*(r-3)/5;
+ if(g.k){if(r<2)return g.e?.4:.06;if(r<6)return .06+.94*(r-2)/4;if(r<=15)return 1;if(r<=24)return 1-.65*(r-15)/9;return .3}
+ const retro=x=>g.e?Math.max(.65,rt):rt*(.6+.4*Math.exp((x-2)/12));
+ if(r<2)return retro(r);
+ if(r<6)return retro(2)+(1-retro(2))*(r-2)/4;
  if(r<=24)return 1;
  if(r<=45)return 1-.4*(r-24)/21;
  return .6}
@@ -178,6 +178,7 @@ function pick(){const free=G.filter(g=>!shown.has(g.i));const out=[];const r=rou
   if(c.length)out.push(c[0][0])}
  for(const[g]of[...sc].sort((x,y)=>y[1]-x[1])){if(out.length>=PER)break;if(near(g))continue;out.push(g)}
  return shuffle(out)}
+
 
 
 
